@@ -2,6 +2,7 @@
 -- สำหรับใช้กับ AI ตัวเดียว: ครบทุกเครื่องมือสร้าง/ตรวจงาน (รวม preview_vfx / preview_animation) ไม่มีกระดานทีม/ไปป์ไลน์
 -- เชื่อมต่อกับเซิร์ฟเวอร์ MCP ออนไลน์ถาวร (ไม่ต้องใช้ Termux / cloudflared)
 local Http = game:GetService("HttpService")
+local CLIENT_ID = Http:GenerateGUID(false) -- รหัสSESSION ของ Studio นี้ ใช้ให้นับจำนวนผู้ใช้ปลั๊กอินออนไลน์
 local History = game:GetService("ChangeHistoryService")
 local LogService = game:GetService("LogService")
 local Selection = game:GetService("Selection")
@@ -1210,7 +1211,7 @@ end
 
 local function loop()
 	while on do
-		local ok, res = pcall(Http.RequestAsync, Http, {Url = URL, Headers = {["X-Token"] = TOKEN, ["X-Mode"] = MODE}})
+		local ok, res = pcall(Http.RequestAsync, Http, {Url = URL, Headers = {["X-Token"] = TOKEN, ["X-Mode"] = MODE, ["X-Client"] = CLIENT_ID}})
 		if ok and res.Success then
 			local job = Http:JSONDecode(res.Body)
 			if job.id then
@@ -1218,7 +1219,7 @@ local function loop()
 				History:SetWaypoint("MyMCP " .. job.tool)
 				pcall(Http.RequestAsync, Http, {
 					Url = URL, Method = "POST",
-					Headers = {["X-Token"] = TOKEN, ["X-Mode"] = MODE, ["Content-Type"] = "application/json"},
+					Headers = {["X-Token"] = TOKEN, ["X-Mode"] = MODE, ["X-Client"] = CLIENT_ID, ["Content-Type"] = "application/json"},
 					Body = Http:JSONEncode({id = job.id, result = done and result or ("ERROR: " .. tostring(result))}),
 				})
 			end
